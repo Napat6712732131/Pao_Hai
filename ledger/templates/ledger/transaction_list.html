@@ -1,104 +1,99 @@
-<!doctype html>
-<html lang="th">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>บันทึกรายรับรายจ่าย</title>
-    <style>
-      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 40px; }
-      table { width: 100%; border-collapse: collapse; margin-top: 16px; }
-      th, td { border: 1px solid #ddd; padding: 8px 10px; }
-      th { background: #f5f5f5; text-align: left; }
-      .totals { margin-top: 16px; display: flex; gap: 24px; }
-      .income { color: #0a7; }
-      .expense { color: #c00; }
-      .balance { font-weight: 700; }
-      a.button { display:inline-block; padding:8px 12px; background:#0a7; color:#fff; text-decoration:none; border-radius:6px; }
-      a.button:hover { background:#086; }
-      .actions a { margin-right: 8px; }
-    </style>
-  </head>
-  <body>
-    <h1>บันทึกรายรับรายจ่าย</h1>
-    <p><a href="{% url 'monthly_summary' %}">ดูสรุปรายเดือน</a></p>
-    <p>
-      <a class="button" href="{% url 'transaction_create' %}">เพิ่มรายการ</a>
-    </p>
-    <form method="get" style="display:grid;gap:8px;grid-template-columns:repeat(6, minmax(120px, 1fr));align-items:end;">
-      <div>
-        <label>จากวันที่</label>
-        <input type="date" name="date_from" value="{{ request.GET.date_from }}">
-      </div>
-      <div>
-        <label>ถึงวันที่</label>
-        <input type="date" name="date_to" value="{{ request.GET.date_to }}">
-      </div>
-      <div>
-        <label>ประเภท</label>
-        <select name="type">
-          <option value="">ทั้งหมด</option>
-          <option value="IN" {% if request.GET.type == 'IN' %}selected{% endif %}>รายรับ</option>
-          <option value="EX" {% if request.GET.type == 'EX' %}selected{% endif %}>รายจ่าย</option>
-        </select>
-      </div>
-      <div>
-        <label>หมวดหมู่</label>
-        <select name="category">
-          <option value="">ทั้งหมด</option>
-          {% for c in categories %}
-            <option value="{{ c.id }}" {% if request.GET.category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
-          {% endfor %}
-        </select>
-      </div>
-      <div>
-        <label>จำนวนเงินตั้งแต่</label>
-        <input type="number" step="0.01" name="min_amount" value="{{ request.GET.min_amount }}">
-      </div>
-      <div>
-        <label>ถึง</label>
-        <input type="number" step="0.01" name="max_amount" value="{{ request.GET.max_amount }}">
-      </div>
-      <div style="grid-column:1/-1">
-        <button type="submit">กรอง</button>
-        <a href="?">ล้างตัวกรอง</a>
-        <a href="{% url 'transaction_export_csv' %}?{{ request.GET.urlencode }}">Export CSV</a>
-      </div>
-    </form>
-    <div class="totals">
-      <div class="income">รายรับรวม: {{ total_income }}</div>
-      <div class="expense">รายจ่ายรวม: {{ total_expense }}</div>
-      <div class="balance">คงเหลือ: {{ balance }}</div>
+{% extends 'base.html' %}
+{% block title %}รายการ | Pao Hai{% endblock %}
+{% block content %}
+  <div class="flex items-center justify-between mb-4">
+    <h1 class="text-2xl font-semibold">บันทึกรายรับรายจ่าย</h1>
+    <a class="inline-flex items-center px-3 py-2 bg-teal-600 text-white rounded hover:bg-teal-700" href="{% url 'transaction_create' %}">เพิ่มรายการ</a>
+  </div>
+  <div class="mb-3"><a class="text-teal-700 dark:text-teal-400" href="{% url 'monthly_summary' %}">ดูสรุปรายเดือน</a></div>
+
+  <form method="get" class="grid gap-3 sm:grid-cols-2 lg:grid-cols-6 items-end p-4 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700">
+    <div>
+      <label class="block text-sm mb-1">จากวันที่</label>
+      <input class="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-900" type="date" name="date_from" value="{{ request.GET.date_from }}">
     </div>
-    <table>
-      <thead>
+    <div>
+      <label class="block text-sm mb-1">ถึงวันที่</label>
+      <input class="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-900" type="date" name="date_to" value="{{ request.GET.date_to }}">
+    </div>
+    <div>
+      <label class="block text-sm mb-1">ประเภท</label>
+      <select class="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-900" name="type">
+        <option value="">ทั้งหมด</option>
+        <option value="IN" {% if request.GET.type == 'IN' %}selected{% endif %}>รายรับ</option>
+        <option value="EX" {% if request.GET.type == 'EX' %}selected{% endif %}>รายจ่าย</option>
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">หมวดหมู่</label>
+      <select class="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-900" name="category">
+        <option value="">ทั้งหมด</option>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {% if request.GET.category == c.id|stringformat:'s' %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div>
+      <label class="block text-sm mb-1">จำนวนเงินตั้งแต่</label>
+      <input class="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-900" type="number" step="0.01" name="min_amount" value="{{ request.GET.min_amount }}">
+    </div>
+    <div>
+      <label class="block text-sm mb-1">ถึง</label>
+      <input class="w-full rounded border-gray-300 dark:border-gray-700 dark:bg-gray-900" type="number" step="0.01" name="max_amount" value="{{ request.GET.max_amount }}">
+    </div>
+    <div class="sm:col-span-2 lg:col-span-6">
+      <button class="px-3 py-2 bg-gray-900 text-white rounded hover:bg-black dark:bg-gray-700 dark:hover:bg-gray-600" type="submit">กรอง</button>
+      <a class="ml-3 text-sm" href="?">ล้างตัวกรอง</a>
+      <a class="ml-3 text-sm text-teal-700 dark:text-teal-400" href="{% url 'transaction_export_csv' %}?{{ request.GET.urlencode }}">Export CSV</a>
+    </div>
+  </form>
+
+  <div class="grid gap-3 sm:grid-cols-3 my-4">
+    <div class="p-4 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+      <div class="text-sm text-gray-500">รายรับรวม</div>
+      <div class="text-2xl text-teal-700 dark:text-teal-400">{{ total_income }}</div>
+    </div>
+    <div class="p-4 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+      <div class="text-sm text-gray-500">รายจ่ายรวม</div>
+      <div class="text-2xl text-red-600">{{ total_expense }}</div>
+    </div>
+    <div class="p-4 rounded bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700">
+      <div class="text-sm text-gray-500">คงเหลือ</div>
+      <div class="text-2xl font-semibold">{{ balance }}</div>
+    </div>
+  </div>
+
+  <div class="overflow-x-auto">
+    <table class="min-w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded">
+      <thead class="bg-gray-50 dark:bg-gray-900">
         <tr>
-          <th>วันที่</th>
-          <th>ประเภท</th>
-          <th>จำนวนเงิน</th>
-          <th>หมวดหมู่</th>
-          <th>หมายเหตุ</th>
-          <th>การทำงาน</th>
+          <th class="px-3 py-2 text-left text-sm font-medium">วันที่</th>
+          <th class="px-3 py-2 text-left text-sm font-medium">ประเภท</th>
+          <th class="px-3 py-2 text-left text-sm font-medium">จำนวนเงิน</th>
+          <th class="px-3 py-2 text-left text-sm font-medium">หมวดหมู่</th>
+          <th class="px-3 py-2 text-left text-sm font-medium">หมายเหตุ</th>
+          <th class="px-3 py-2 text-left text-sm font-medium">การทำงาน</th>
         </tr>
       </thead>
       <tbody>
         {% for t in transactions %}
-        <tr>
-          <td>{{ t.date }}</td>
-          <td>{% if t.transaction_type == 'IN' %}รายรับ{% else %}รายจ่าย{% endif %}</td>
-          <td>{{ t.amount }}</td>
-          <td>{{ t.category.name }}</td>
-          <td>{{ t.note }}</td>
-          <td class="actions">
-            <a href="{% url 'transaction_update' t.pk %}">แก้ไข</a>
-            <a href="{% url 'transaction_delete' t.pk %}">ลบ</a>
+        <tr class="border-t border-gray-200 dark:border-gray-700">
+          <td class="px-3 py-2">{{ t.date }}</td>
+          <td class="px-3 py-2">{% if t.transaction_type == 'IN' %}รายรับ{% else %}รายจ่าย{% endif %}</td>
+          <td class="px-3 py-2">{{ t.amount }}</td>
+          <td class="px-3 py-2">{{ t.category.name }}</td>
+          <td class="px-3 py-2">{{ t.note }}</td>
+          <td class="px-3 py-2 whitespace-nowrap">
+            <a class="text-teal-700 dark:text-teal-400" href="{% url 'transaction_update' t.pk %}">แก้ไข</a>
+            <a class="ml-2 text-red-600" href="{% url 'transaction_delete' t.pk %}">ลบ</a>
           </td>
         </tr>
         {% empty %}
-        <tr><td colspan="5">ยังไม่มีรายการ</td></tr>
+        <tr><td class="px-3 py-6 text-center text-sm text-gray-500" colspan="6">ยังไม่มีรายการ</td></tr>
         {% endfor %}
       </tbody>
     </table>
-  </body>
-  </html>
+  </div>
+{% endblock %}
 
 

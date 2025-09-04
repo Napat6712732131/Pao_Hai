@@ -1,25 +1,15 @@
-<!doctype html>
-<html lang="th">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>ยืนยันการลบ</title>
-    <style>
-      body { font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; margin: 40px; }
-      form { margin-top: 16px; }
-      button { padding: 10px 12px; background: #c00; color: #fff; border: 0; border-radius: 6px; cursor: pointer; }
-      a { margin-left: 12px; }
-    </style>
-  </head>
-  <body>
-    <h1>ยืนยันการลบ</h1>
+{% extends 'base.html' %}
+{% block title %}ยืนยันการลบ | Pao Hai{% endblock %}
+{% block content %}
+  <h1 class="text-2xl font-semibold mb-4">ยืนยันการลบ</h1>
+  <div class="p-6 bg-white dark:bg-gray-800 rounded border border-gray-200 dark:border-gray-700">
     <p>ต้องการลบรายการวันที่ {{ transaction.date }} จำนวน {{ transaction.amount }} ใช่หรือไม่?</p>
-    <form method="post">
+    <form method="post" class="mt-4">
       {% csrf_token %}
-      <button type="submit">ลบ</button>
-      <a href="{% url 'transaction_list' %}">ยกเลิก</a>
+      <button class="px-3 py-2 bg-red-600 text-white rounded hover:bg-red-700" type="submit">ลบ</button>
+      <a class="ml-3 text-sm" href="{% url 'transaction_list' %}">ยกเลิก</a>
     </form>
-  </body>
-  </html>
+  </div>
+{% endblock %}
 
 
